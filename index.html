@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenEx — Expenses, Messages, Focus & AI</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#e8b86d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="booting">
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Login (email OTP) -->
+  <div class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-card">
+      <img src="icon-192.png" alt="" width="64" height="64" class="auth-logo" />
+      <h2>Welcome to GenEx</h2>
+      <p class="auth-sub">Sign in with your email. We'll send a one-time code — no password needed.</p>
+
+      <form id="auth-email-form" class="stacked-form">
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="auth-email" autocomplete="email" inputmode="email" placeholder="you@example.com" required />
+        </label>
+        <button type="submit" class="btn btn-primary" id="auth-send">Send code</button>
+      </form>
+
+      <form id="auth-code-form" class="stacked-form" hidden>
+        <p class="auth-sub">Code sent to <strong id="auth-sent-to"></strong></p>
+        <label class="field">
+          <span>Code from your email</span>
+          <input type="text" id="auth-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Enter code" required />
+        </label>
+        <button type="submit" class="btn btn-primary" id="auth-verify">Verify &amp; continue</button>
+        <div class="auth-links">
+          <button type="button" class="btn-xs btn-ghost" id="auth-resend" disabled>Resend code</button>
+          <button type="button" class="btn-xs btn-ghost" id="auth-change-email">Use a different email</button>
+        </div>
+      </form>
+
+      <p class="auth-error" id="auth-error" role="alert" aria-live="polite"></p>
+      <p class="auth-foot"><a href="./privacy.html">Privacy Policy</a></p>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L20 7V17L12 22L4 17V7L12 2Z" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="3.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">GenEx</span>
+          <span class="brand-tag">Smart Finance OS</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary">
+        <button class="nav-item active" data-view="overview">
+          <span class="nav-icon">◈</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="expenses">
+          <span class="nav-icon">◎</span>
+          <span>Expenses</span>
+          <span class="nav-badge" id="nav-expense-count">0</span>
+        </button>
+        <button class="nav-item" data-view="todos">
+          <span class="nav-icon">☑</span>
+          <span>To-Do & Focus</span>
+          <span class="nav-badge" id="nav-todo-count">0</span>
+        </button>
+        <button class="nav-item" data-view="messages">
+          <span class="nav-icon">✉</span>
+          <span>Messages (SMS)</span>
+          <span class="nav-badge" id="nav-msg-status">Off</span>
+        </button>
+        <button class="nav-item" data-view="borrow">
+          <span class="nav-icon">⇄</span>
+          <span>Borrow & Lend</span>
+          <span class="nav-badge" id="nav-borrow-count">0</span>
+        </button>
+        <button class="nav-item" data-view="ai">
+          <span class="nav-icon">✦</span>
+          <span>Sia AI</span>
+          <span class="nav-pill">Chat</span>
+        </button>
+      </nav>
+
+      <!-- Focus Mini Widget in Sidebar -->
+      <div class="sidebar-focus-card">
+        <div class="focus-card-header">
+          <span class="focus-dot"></span>
+          <span class="focus-label">Focus Timer</span>
+          <span class="focus-mode-tag" id="focus-mode-tag">25m</span>
+        </div>
+        <div class="focus-time-display" id="sidebar-timer-display">25:00</div>
+        <div class="focus-active-task" id="focus-active-task">No task pinned</div>
+        <div class="focus-controls">
+          <button class="btn-xs btn-accent" id="timer-toggle-btn">Start</button>
+          <button class="btn-xs btn-ghost" id="timer-reset-btn">Reset</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="footer-btn" id="theme-toggle-btn" title="Switch Theme">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">Alabaster Light</span>
+        </button>
+        <button class="footer-btn" id="ai-settings-btn" title="AI & Data Settings">
+          <span>⚙</span>
+          <span>AI & Data Settings</span>
+        </button>
+        <a class="footer-btn" href="download.html" style="text-decoration:none">
+          <span>📲</span>
+          <span>Download / Share App</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">Overview</h1>
+            <p class="page-subtitle" id="page-subtitle">Your financial pulse, daily focus & AI copilot</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="quick-add-btn" title="Quick Add (Ctrl+K)">
+            <span>⌘K</span> Quick Add
+          </button>
+          <button class="btn btn-primary" id="toggle-copilot-btn">
+            <span>✦</span> Ask Sia
+          </button>
+        </div>
+      </header>
+
+      <!-- Budget Alert Banner (shown when >= 80% or > 100% of monthly budget) -->
+      <div class="budget-banner" id="budget-alert-banner" hidden>
+        <div class="budget-banner-left">
+          <span class="budget-banner-icon" id="budget-banner-icon">⚠</span>
+          <div>
+            <strong id="budget-banner-title">Budget Reminder</strong>
+            <p id="budget-banner-text">You are approaching your monthly expense limit.</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-ghost" id="budget-banner-adjust-btn">Adjust Budget</button>
+      </div>
+
+      <!-- Uncategorized UPI / SMS Clarification Banner -->
+      <div class="clarify-banner" id="clarify-banner" hidden>
+        <div class="budget-banner-left">
+          <span class="budget-banner-icon">💬</span>
+          <div>
+            <strong id="clarify-banner-title">Clarify UPI / SMS Expense</strong>
+            <p id="clarify-banner-text">You have uncategorized UPI payments. Tell GenEx where you spent it.</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-primary" id="clarify-banner-btn">Name & Categorize</button>
+      </div>
+
+      <!-- Views Container -->
+      <div class="views-container">
+        <!-- ==================== OVERVIEW VIEW ==================== -->
+        <section class="view active" id="view-overview">
+          <!-- KPI Bento Row -->
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Spent This Month</span>
+                <span class="kpi-chip chip-amber" id="kpi-budget-pct">0% of budget</span>
+              </div>
+              <div class="kpi-value" id="kpi-total-spent">₹0.00</div>
+              <div class="progress-track">
+                <div class="progress-fill" id="kpi-budget-bar" style="width: 0%"></div>
+              </div>
+              <div class="kpi-foot">
+                <span>Monthly Budget: <strong id="kpi-budget-amount">₹10,000</strong></span>
+                <button class="link-btn" id="edit-budget-btn">Edit</button>
+              </div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Remaining Safe Spend</span>
+                <span class="kpi-chip chip-sage">Balance</span>
+              </div>
+              <div class="kpi-value" id="kpi-remaining">₹10,000.00</div>
+              <div class="kpi-foot">
+                <span>Daily Avg: <strong id="kpi-daily-avg">₹0.00</strong></span>
+                <span>Top: <strong id="kpi-top-cat">—</strong></span>
+              </div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Messages Credit / Debit</span>
+                <span class="kpi-chip chip-sage" id="kpi-msg-access-chip">Access Off</span>
+              </div>
+              <div class="kpi-value" id="kpi-net-flow">₹0.00</div>
+              <div class="kpi-foot">
+                <span>Credit: <strong class="text-sage" id="kpi-total-credit">₹0.00</strong></span>
+                <span>Debit: <strong class="text-amber" id="kpi-total-debit">₹0.00</strong></span>
+              </div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Tasks Completed</span>
+                <span class="kpi-chip chip-indigo" id="kpi-task-pct">0%</span>
+              </div>
+              <div class="kpi-value" id="kpi-task-ratio">0 / 0</div>
+              <div class="progress-track">
+                <div class="progress-fill fill-indigo" id="kpi-task-bar" style="width: 0%"></div>
+              </div>
+              <div class="kpi-foot">
+                <span id="kpi-high-priority">0 high priority pending</span>
+              </div>
+            </article>
+          </div>
+
+          <!-- Bento Middle Row: Charts + Quick Actions -->
+          <div class="bento-grid">
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Spending Breakdown</h2>
+                  <p class="card-desc">By category this month</p>
+                </div>
+                <button class="btn-xs btn-ghost" data-goto="expenses">Full Ledger →</button>
+              </div>
+              <div class="donut-layout">
+                <div class="donut-wrap" id="overview-donut-wrap"></div>
+                <div class="donut-legend" id="overview-donut-legend"></div>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">7-Day Spending Pulse</h2>
+                  <p class="card-desc">Daily expense trajectory</p>
+                </div>
+                <span class="mono-pill" id="week-total-pill">₹0.00</span>
+              </div>
+              <div class="bar-chart-wrap" id="overview-bar-wrap"></div>
+            </article>
+          </div>
+
+          <!-- Bento Bottom Row: Recent Expenses + Today's Tasks -->
+          <div class="bento-grid">
+            <article class="card list-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Expenses</h2>
+                  <p class="card-desc">Latest logged transactions</p>
+                </div>
+                <button class="btn-xs btn-accent" id="overview-add-expense-btn">+ Add</button>
+              </div>
+              <div class="compact-list" id="overview-recent-expenses"></div>
+            </article>
+
+            <article class="card list-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Priority To-Do List</h2>
+                  <p class="card-desc">Focus on what matters next</p>
+                </div>
+                <button class="btn-xs btn-accent" id="overview-add-todo-btn">+ Task</button>
+              </div>
+              <div class="compact-list" id="overview-priority-todos"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== EXPENSES VIEW ==================== -->
+        <section class="view" id="view-expenses">
+          <div class="split-layout">
+            <article class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Log Expense</h2>
+                  <p class="card-desc">Track every rupee with clarity</p>
+                </div>
+              </div>
+              <form id="expense-form" class="stacked-form">
+                <div class="form-row">
+                  <label class="field">
+                    <span>Title</span>
+                    <input type="text" id="exp-title" placeholder="e.g., Chai & Samosa" required />
+                  </label>
+                  <label class="field">
+                    <span>Amount (₹)</span>
+                    <input type="number" id="exp-amount" step="0.01" min="0.01" placeholder="50.00" required />
+                  </label>
+                </div>
+                <div class="form-row">
+                  <label class="field">
+                    <span>Category</span>
+                    <select id="exp-category">
+                      <option value="Food">Food & Chai</option>
+                      <option value="General Store">General Store / Kirana</option>
+                      <option value="Transport">Transport / Auto</option>
+                      <option value="Bills">Bills & Recharge</option>
+                      <option value="Shopping">Shopping</option>
+                      <option value="Entertainment">Entertainment</option>
+                      <option value="Health">Health & Pharmacy</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Date</span>
+                    <input type="date" id="exp-date" required />
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Notes (optional)</span>
+                  <input type="text" id="exp-note" placeholder="Card, split with friends, etc." />
+                </label>
+                <button type="submit" class="btn btn-primary full-width">Add Expense</button>
+              </form>
+            </article>
+
+            <article class="card ledger-card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h2 class="card-title">Transaction Ledger</h2>
+                  <p class="card-desc" id="ledger-summary">0 transactions</p>
+                </div>
+                <div class="filter-bar">
+                  <input type="search" id="exp-search" class="input-sm" placeholder="Search expenses..." />
+                  <select id="exp-filter-cat" class="input-sm">
+                    <option value="All">All Categories</option>
+                    <option value="Food">Food & Chai</option>
+                    <option value="General Store">General Store</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Bills">Bills</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Health">Health</option>
+                    <option value="Other">Other</option>
+                  </select>
+                  <button class="btn-xs btn-ghost" id="export-csv-btn">Export CSV</button>
+                </div>
+              </div>
+              <div class="ledger-list" id="expense-ledger-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== TODOS VIEW ==================== -->
+        <section class="view" id="view-todos">
+          <div class="split-layout">
+            <article class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">New Task</h2>
+                  <p class="card-desc">Organize your day & pin to Focus Timer</p>
+                </div>
+              </div>
+              <form id="todo-form" class="stacked-form">
+                <label class="field">
+                  <span>Task Title</span>
+                  <input type="text" id="todo-title" placeholder="e.g., Review monthly subscriptions" required />
+                </label>
+                <div class="form-row">
+                  <label class="field">
+                    <span>Priority</span>
+                    <select id="todo-priority">
+                      <option value="high">High Priority</option>
+                      <option value="medium" selected>Medium</option>
+                      <option value="low">Low</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span>Tag</span>
+                    <select id="todo-tag">
+                      <option value="Work">Work</option>
+                      <option value="Personal">Personal</option>
+                      <option value="Finance">Finance</option>
+                      <option value="Health">Health</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Due Date</span>
+                  <input type="date" id="todo-due" />
+                </label>
+                <button type="submit" class="btn btn-primary full-width">Add Task</button>
+              </form>
+            </article>
+
+            <article class="card ledger-card">
+              <div class="card-header wrap-header">
+                <div class="tab-pills" id="todo-filter-tabs">
+                  <button class="tab-pill active" data-filter="all">All</button>
+                  <button class="tab-pill" data-filter="pending">Pending</button>
+                  <button class="tab-pill" data-filter="completed">Completed</button>
+                </div>
+                <button class="btn-xs btn-ghost" id="clear-completed-btn">Clear Completed</button>
+              </div>
+              <div class="todo-list" id="todo-full-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== MESSAGES (SMS) VIEW ==================== -->
+        <section class="view" id="view-messages">
+          <article class="card permission-card" id="msg-permission-card">
+            <div class="permission-row">
+              <div>
+                <h2 class="card-title">Messages Access & Credit/Debit Sync</h2>
+                <p class="card-desc" id="msg-permission-desc">
+                  Grant GenEx permission to scan bank & transaction messages so it can automatically separate Credits and Debits and warn you before you exceed your monthly budget.
+                </p>
+              </div>
+              <div class="permission-actions">
+                <button class="btn btn-primary" id="grant-msg-access-btn">Grant Messages Access</button>
+                <button class="btn btn-ghost" id="revoke-msg-access-btn" hidden>Revoke Access</button>
+                <button class="btn btn-accent" id="enable-notif-btn">Enable Notifications</button>
+              </div>
+            </div>
+          </article>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Credited (Income)</span>
+                <span class="kpi-chip chip-sage">Credit</span>
+              </div>
+              <div class="kpi-value text-sage" id="msg-total-credit">₹0.00</div>
+              <div class="kpi-foot"><span id="msg-credit-count">0 credit messages</span></div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Debited (Expenses)</span>
+                <span class="kpi-chip chip-amber">Debit</span>
+              </div>
+              <div class="kpi-value text-amber" id="msg-total-debit">₹0.00</div>
+              <div class="kpi-foot"><span id="msg-debit-count">0 debit messages</span></div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Net Message Flow</span>
+                <span class="kpi-chip chip-indigo">Balance</span>
+              </div>
+              <div class="kpi-value" id="msg-net-balance">₹0.00</div>
+              <div class="kpi-foot"><span id="msg-budget-status">Within monthly budget</span></div>
+            </article>
+          </div>
+
+          <div class="split-layout">
+            <article class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Scan Transaction Messages</h2>
+                  <p class="card-desc">Paste SMS/bank alerts (one per line) or sync sample messages</p>
+                </div>
+              </div>
+              <form id="sms-scan-form" class="stacked-form">
+                <label class="field">
+                  <span>Messages / Bank Alerts</span>
+                  <textarea
+                    id="sms-raw-input"
+                    rows="6"
+                    placeholder="Example:&#10;Your A/C XX42 is credited with Rs.15,000 Salary&#10;Paid Rs.10.00 to Ramesh Kumar via UPI&#10;Debited Rs.180.00 at Metro Rail"
+                  ></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary full-width" id="scan-sms-btn">Scan & Sync Messages</button>
+                <button type="button" class="btn btn-accent full-width" id="sync-sample-sms-btn">
+                  Sync Sample Bank SMS
+                </button>
+              </form>
+            </article>
+
+            <article class="card ledger-card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h2 class="card-title">Parsed Credit & Debit Messages</h2>
+                  <p class="card-desc" id="msg-ledger-summary">0 messages scanned</p>
+                </div>
+                <button class="btn-xs btn-ghost" id="clear-messages-btn">Clear Messages</button>
+              </div>
+              <div class="ledger-list" id="messages-ledger-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== BORROW & LEND VIEW ==================== -->
+        <section class="view" id="view-borrow">
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">You Borrowed (You Owe)</span>
+                <span class="kpi-chip chip-amber">Payable</span>
+              </div>
+              <div class="kpi-value text-amber" id="borrow-total-owe">₹0.00</div>
+              <div class="kpi-foot"><span id="borrow-owe-count">0 active entries</span></div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Asked From You (Owed to You)</span>
+                <span class="kpi-chip chip-sage">Receivable</span>
+              </div>
+              <div class="kpi-value text-sage" id="borrow-total-lent">₹0.00</div>
+              <div class="kpi-foot"><span id="borrow-lent-count">0 active entries</span></div>
+            </article>
+          </div>
+
+          <div class="split-layout">
+            <article class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Log Borrow / Lend</h2>
+                  <p class="card-desc">Track money borrowed or lent to friends & family</p>
+                </div>
+              </div>
+              <form id="borrow-form" class="stacked-form">
+                <label class="field">
+                  <span>Person Name</span>
+                  <input type="text" id="borrow-person" placeholder="e.g., Rahul Sharma" required />
+                </label>
+                <div class="form-row">
+                  <label class="field">
+                    <span>Amount (₹)</span>
+                    <input type="number" id="borrow-amount" step="0.01" min="1" placeholder="500" required />
+                  </label>
+                  <label class="field">
+                    <span>Type</span>
+                    <select id="borrow-type">
+                      <option value="borrowed">I Borrowed (I Owe)</option>
+                      <option value="lent">They Asked Me (They Owe)</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="field">
+                  <span>Note / Reason</span>
+                  <input type="text" id="borrow-note" placeholder="e.g., Dinner split, Auto fare" />
+                </label>
+                <button type="submit" class="btn btn-primary full-width">Add Entry</button>
+              </form>
+            </article>
+
+            <article class="card ledger-card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h2 class="card-title">Udhar / Borrow & Lend Ledger</h2>
+                  <p class="card-desc" id="borrow-ledger-summary">0 entries</p>
+                </div>
+              </div>
+              <div class="ledger-list" id="borrow-ledger-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== FULL AI VIEW ==================== -->
+        <section class="view" id="view-ai">
+          <article class="card ai-full-card">
+            <div class="ai-header">
+              <div class="ai-identity">
+                <div class="ai-avatar">✦</div>
+                <div>
+                  <h2 class="card-title">Sia</h2>
+                  <p class="card-desc" id="ai-mode-status">Smart Local Engine · Tells you where you spend more & tracks tasks</p>
+                </div>
+              </div>
+              <div class="ai-header-actions">
+                <button class="btn-xs btn-ghost" id="ai-clear-chat-btn">New Chat</button>
+              </div>
+            </div>
+
+            <div class="ai-messages" id="ai-full-messages"></div>
+
+            <div class="ai-suggestions" id="ai-full-suggestions">
+              <button class="chip-prompt" data-prompt="Where do I spend more?">Where do I spend more?</button>
+              <button class="chip-prompt" data-prompt="Spent 10 rupees on tea">Log ₹10 tea</button>
+              <button class="chip-prompt" data-prompt="How much credit vs debit?">Credit vs Debit</button>
+              <button class="chip-prompt" data-prompt="Add task: Pay electricity bill tomorrow high priority">Add high-priority task</button>
+              <button class="chip-prompt" data-prompt="Give me personalized budget advice">Budget advice</button>
+            </div>
+
+            <form class="ai-input-bar" id="ai-full-form">
+              <input
+                type="text"
+                id="ai-full-input"
+                placeholder="Ask Sia (e.g., 'Where do I spend more?', 'Spent 20 rupees on chai')..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary">Send ↑</button>
+            </form>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <!-- Docked AI Copilot Drawer (Visible on Overview/Expenses/Todos when toggled) -->
+    <aside class="copilot-drawer" id="copilot-drawer" aria-label="AI Copilot">
+      <div class="ai-header">
+        <div class="ai-identity">
+          <div class="ai-avatar">✦</div>
+          <div>
+            <h2 class="card-title">Sia Copilot</h2>
+            <p class="card-desc" id="drawer-ai-status">Smart Assistant</p>
+          </div>
+        </div>
+        <div class="ai-header-actions">
+          <button class="btn-xs btn-ghost" id="drawer-clear-btn" title="New Chat">↺</button>
+          <button class="btn-xs btn-ghost" id="close-copilot-btn" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="ai-messages" id="ai-drawer-messages"></div>
+
+      <div class="ai-suggestions compact-suggestions">
+        <button class="chip-prompt" data-prompt="Where do I spend more?">Top category?</button>
+        <button class="chip-prompt" data-prompt="Spent 10 rupees on tea">+ ₹10 tea</button>
+        <button class="chip-prompt" data-prompt="Summarize my spending">Summary</button>
+      </div>
+
+      <form class="ai-input-bar" id="ai-drawer-form">
+        <input
+          type="text"
+          id="ai-drawer-input"
+          placeholder="Ask anything or log an expense/task..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary">↑</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Quick Add Command Modal (Ctrl+K) -->
+  <div class="modal-backdrop" id="quick-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Quick Natural-Language Add</h3>
+        <button class="btn-xs btn-ghost" id="close-quick-modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        Type naturally like <code>Spent $12 on coffee</code> or <code>Task: Call dentist tomorrow high priority</code>
+      </p>
+      <form id="quick-add-form" class="stacked-form">
+        <input
+          type="text"
+          id="quick-add-input"
+          placeholder="e.g., Spent $42 on groceries..."
+          autocomplete="off"
+          required
+        />
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-quick-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Execute ↵</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- AI & Data Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>AI & Workspace Settings</h3>
+        <button class="btn-xs btn-ghost" id="close-settings-modal">✕</button>
+      </div>
+      <form id="settings-form" class="stacked-form">
+        <label class="field">
+          <span>Monthly Budget (₹500 – ₹50,000)</span>
+          <input type="number" id="setting-budget" min="500" max="50000" step="100" required />
+          <div class="budget-presets">
+            <button type="button" class="preset-chip" data-budget="500">₹500</button>
+            <button type="button" class="preset-chip" data-budget="5000">₹5,000</button>
+            <button type="button" class="preset-chip" data-budget="15000">₹15,000</button>
+            <button type="button" class="preset-chip" data-budget="30000">₹30,000</button>
+            <button type="button" class="preset-chip" data-budget="50000">₹50,000</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>AI Provider (Optional — works offline without a key!)</span>
+          <select id="setting-ai-provider">
+            <option value="local">Built-in Smart Engine (Offline, Free, Instant)</option>
+            <option value="openai">OpenAI (ChatGPT gpt-4o-mini)</option>
+            <option value="openrouter">OpenRouter (Custom LLM)</option>
+          </select>
+        </label>
+        <label class="field" id="api-key-field" hidden>
+          <span>API Key (stored only on this device — never synced to your account)</span>
+          <input type="password" id="setting-api-key" placeholder="sk-..." />
+        </label>
+        <div class="account-box" id="account-box" hidden>
+          <div class="account-row"><span>Signed in as</span><strong id="account-email"></strong></div>
+          <div class="account-row"><span id="sync-status"></span></div>
+          <div class="settings-danger-zone">
+            <button type="button" class="btn-xs btn-ghost" id="signout-btn">Sign out</button>
+            <button type="button" class="btn-xs btn-danger" id="delete-account-btn">Delete account</button>
+          </div>
+        </div>
+        <div class="settings-danger-zone">
+          <button type="button" class="btn-xs btn-ghost" id="load-demo-btn">Load Sample Data</button>
+          <button type="button" class="btn-xs btn-danger" id="reset-all-btn">Reset All Data</button>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-settings-modal">Close</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Messages Access Permission Modal -->
+  <div class="modal-backdrop" id="messages-permission-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Allow GenEx to Access Messages?</h3>
+        <button class="btn-xs btn-ghost" id="close-perm-modal">✕</button>
+      </div>
+      <p class="modal-desc">
+        GenEx uses <strong>Messages Access</strong> to scan bank & transaction alerts, calculate your total <strong>Credit</strong> and <strong>Debit</strong>, and remind you whenever your monthly expenses approach or exceed your budget.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="deny-perm-btn">Not Now</button>
+        <button type="button" class="btn btn-primary" id="allow-perm-btn">Allow Messages Access</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Expense Modal -->
+  <div class="modal-backdrop" id="edit-expense-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Edit Expense</h3>
+        <button class="btn-xs btn-ghost" id="close-edit-exp-modal">✕</button>
+      </div>
+      <form id="edit-expense-form" class="stacked-form">
+        <input type="hidden" id="edit-exp-id" />
+        <label class="field">
+          <span>Title / Where You Spent</span>
+          <input type="text" id="edit-exp-title" required />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Amount (₹)</span>
+            <input type="number" id="edit-exp-amount" step="0.01" min="0.01" required />
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select id="edit-exp-category">
+              <option value="Food">Food & Chai</option>
+              <option value="General Store">General Store / Kirana</option>
+              <option value="Transport">Transport / Auto</option>
+              <option value="Bills">Bills & Recharge</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Health">Health & Pharmacy</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Date</span>
+          <input type="date" id="edit-exp-date" required />
+        </label>
+        <label class="field">
+          <span>Notes</span>
+          <input type="text" id="edit-exp-note" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-edit-exp-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Clarify UPI / SMS Expense Modal -->
+  <div class="modal-backdrop" id="clarify-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Where did you spend this money?</h3>
+        <button class="btn-xs btn-ghost" id="close-clarify-modal">✕</button>
+      </div>
+      <p class="modal-desc" id="clarify-prompt-desc">
+        UPI / SMS detected a payment, but only the owner/merchant name was found. Write what you bought (e.g., Tea, Milk, Auto) and pick a category.
+      </p>
+      <form id="clarify-form" class="stacked-form">
+        <input type="hidden" id="clarify-exp-id" />
+        <label class="field">
+          <span>What did you spend on? (e.g., Tea, General Store, Snacks)</span>
+          <input type="text" id="clarify-exp-title" placeholder="e.g., Tea" required />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="clarify-exp-category">
+            <option value="Food">Food & Chai</option>
+            <option value="General Store">General Store / Kirana</option>
+            <option value="Transport">Transport / Auto</option>
+            <option value="Bills">Bills & Recharge</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Health">Health & Pharmacy</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="skip-clarify-btn">Later</button>
+          <button type="submit" class="btn btn-primary">Save & Categorize</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="vendor/supabase.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download GenEx — Smart Expense, UPI & Sia AI App</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="theme-color" content="#e8b86d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .landing-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 42px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .hero-card {
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      line-height: 1.05;
+      font-weight: 400;
+    }
+    .hero-sub {
+      margin: 0;
+      max-width: 660px;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .cta-lg {
+      padding: 13px 22px;
+      font-size: 0.95rem;
+      border-radius: 12px;
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+    .feature-card p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .platform-box {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .platform-step {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+    .platform-step strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+    .platform-step p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <main class="landing-wrap">
+    <section class="card hero-card">
+      <span class="hero-badge">✦ GenEx · Android, iOS & Windows</span>
+      <h1 class="hero-title">Track every rupee, scan UPI alerts, and ask Sia where your money goes.</h1>
+      <p class="hero-sub">
+        GenEx is an all-in-one personal finance, Borrow &amp; Lend (Udhar), To-Do &amp; Focus workspace with Sia AI built in. Works offline on your phone or PC with zero subscription fees.
+      </p>
+
+      <div class="cta-row">
+        <button class="btn btn-primary cta-lg" id="install-app-btn">⬇ Download / Install App</button>
+        <a class="btn btn-accent cta-lg" href="./index.html" style="text-decoration:none">▶ Launch Web App</a>
+        <button class="btn btn-ghost cta-lg" id="copy-link-btn">🔗 Copy Share Link</button>
+      </div>
+      <p class="card-desc" id="install-status-note">Works on Android (Chrome), iPhone/iPad (Safari), and Windows/Mac (Chrome &amp; Edge).</p>
+    </section>
+
+    <section class="feature-grid">
+      <article class="card feature-card">
+        <h3>✦ Sia AI Assistant</h3>
+        <p>Ask <em>"Where do I spend more?"</em> or type <em>"Spent 10 rupees on tea"</em> to log and analyze expenses instantly.</p>
+      </article>
+      <article class="card feature-card">
+        <h3>✉ UPI &amp; Notification Sync</h3>
+        <p>Separates Credits &amp; Debits, prompts you to name uncategorized UPI payments, and sends budget alerts.</p>
+      </article>
+      <article class="card feature-card">
+        <h3>⇄ Borrow &amp; Lend (Udhar)</h3>
+        <p>Keep track of money you borrowed or someone asked from you, and mark entries settled in one tap.</p>
+      </article>
+      <article class="card feature-card">
+        <h3>☑ To-Do &amp; Focus Timer</h3>
+        <p>Prioritize daily tasks with a built-in 25-minute Focus Timer and ₹500–₹50,000 monthly budget tracking.</p>
+      </article>
+    </section>
+
+    <section class="card platform-box">
+      <div class="platform-step">
+        <strong>Android (Chrome)</strong>
+        <p>Tap <strong>Download / Install App</strong> above, or open Chrome menu (⋮) → <strong>Install app</strong>. It installs right onto your home screen like a native app.</p>
+      </div>
+      <div class="platform-step">
+        <strong>iPhone / iPad (Safari)</strong>
+        <p>Open this page in <strong>Safari</strong>, tap the <strong>Share (⎋)</strong> button at the bottom, and choose <strong>Add to Home Screen</strong>.</p>
+      </div>
+      <div class="platform-step">
+        <strong>Windows / Mac (Chrome or Edge)</strong>
+        <p>Click <strong>Download / Install App</strong> above or click the install icon in the address bar to run GenEx as a standalone desktop app.</p>
+      </div>
+    </section>
+      <p class="card-desc" style="text-align:center;margin-top:18px"><a href="./privacy.html" style="color:var(--accent)">Privacy Policy</a></p>
+  </main>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("install-app-btn");
+    const statusNote = document.getElementById("install-status-note");
+
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.getElementById("toast-container").appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.textContent = "⬇ Install GenEx Now";
+      statusNote.textContent = "Ready for 1-click install on your device!";
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        if (choice.outcome === "accepted") {
+          toast("Installing GenEx...");
+        }
+        deferredPrompt = null;
+        return;
+      }
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      if (isIOS) {
+        toast("On iPhone/iPad: Tap Share (⎋) → 'Add to Home Screen'");
+      } else {
+        toast("Opening GenEx — use browser menu → 'Install app' if not prompted.");
+        setTimeout(() => (window.location.href = "./index.html"), 1100);
+      }
+    });
+
+    document.getElementById("copy-link-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        toast("Download link copied! Share it with friends.");
+      } catch {
+        toast("Copy this URL from your address bar to share.");
+      }
+    });
+  </script>
+</body>
+</html>
