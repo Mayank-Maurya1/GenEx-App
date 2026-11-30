@@ -56,21 +56,6 @@ genex-app/
 └── .gitignore        ← Git ignore rules
 ```
 
----
-
-## Login (Email OTP) & Cloud Save — Supabase setup
-
-GenEx can require login with an email one-time code and save each user's data separately in the cloud. If you leave `config.js` empty the app runs in plain offline mode (no login).
-
-1. Create a free project at supabase.com (pick the Mumbai region for Indian users).
-2. **SQL Editor** → paste everything from `supabase/setup.sql` → Run.
-3. **Authentication → Email Templates** → edit **Magic Link** (and **Confirm signup**) and put the code in the body, e.g. `<h2>Your GenEx code</h2><p>{{ .Token }}</p>`. Without `{{ .Token }}` users get a link, not a code.
-4. **Project Settings → API**: copy the Project URL and the `anon` / publishable key into `config.js`. (Never the `service_role` key.)
-5. Before real users: **Authentication → SMTP Settings** → add your own SMTP (Resend, Brevo, etc.). The built-in sender is only for testing and has a very low email limit.
-6. **Authentication → URL Configuration**: set Site URL to your GitHub Pages address.
-
----
-
 ## How to Run Locally
 
 No install needed. Just Python (already on most systems):
@@ -88,47 +73,12 @@ Open **http://localhost:8123/download.html** for the install/share page.
 
 ---
 
-## How to Deploy (Free — GitHub Pages)
+## How to Download this App.
 
-1. Create a repo on github.com (name it `genex-app`, set Public)
-2. Run in terminal:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: GenEx v1"
-   git remote add origin https://github.com/YOUR_USERNAME/genex-app.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. Go to repo → Settings → Pages → Source: main / (root) → Save
-4. Your live URL: `https://YOUR_USERNAME.github.io/genex-app/download.html`
+Your live URL: `https://Mayank-Maurya1.github.io/genex-app/download.html`
 
 **Share this link with anyone.** Android users tap "Install App" in Chrome.
 iPhone users tap Share → Add to Home Screen in Safari.
-
----
-
-## How to Update
-
-> Every time you change code, bump `CACHE_NAME` in `sw.js` (`genex-cache-v2` → `v3` …) so installed apps refresh.
-
-```bash
-git add .
-git commit -m "update: what changed"
-git push
-```
-
-GitHub Pages auto-deploys in ~30 seconds.
-
----
-
-## How to Convert to Android APK / Play Store
-
-1. Deploy to GitHub Pages (above)
-2. Go to **https://www.pwabuilder.com**
-3. Enter your GitHub Pages URL → Package for Stores → Google Play → Generate
-4. You get an `.aab` file → upload to Google Play Console ($25 one-time fee)
-5. Fill store listing → submit for review → live in 3–7 days
 
 ---
 
@@ -163,25 +113,7 @@ Sia is a local NLP engine built into `ai-engine.js`. It:
 
 ---
 
-## For AI Assistants / Developers Reading This
-
-To deploy this project:
-
-1. This is a **static site** — host on any static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages)
-2. No build step, no `npm install`, no backend
-3. Set document root to the folder containing `index.html`
-4. For HTTPS (required for PWA features), use GitHub Pages or Netlify
-5. For Android APK generation, use PWABuilder with the HTTPS URL
-6. For Play Store, upload the generated `.aab` to Google Play Console
-
-**Netlify drag-and-drop deploy:**
-- Go to app.netlify.com/drop
-- Drag the entire project folder onto the page
-- Done — HTTPS URL in 10 seconds
-
----
-
-## Made By
+## Made By Mayank Maurya
 
 Built as a personal finance & productivity app for Indian users.
 AI Assistant: **Sia** | App Name: **GenEx**
