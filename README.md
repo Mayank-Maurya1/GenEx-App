@@ -75,7 +75,7 @@ Open **http://localhost:8123/download.html** for the install/share page.
 
 ## How to Download this App.
 
-Your live URL: `https://Mayank-Maurya1.github.io/genex-app/download.html`
+Your live URL: `https://mayank-maurya1.github.io/GenEx-App/`
 
 **Share this link with anyone.** Android users tap "Install App" in Chrome.
 iPhone users tap Share → Add to Home Screen in Safari.
